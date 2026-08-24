@@ -1,0 +1,1608 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Gestor de Evidencias - Anexo 5</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    font-family:Arial,Helvetica,sans-serif;
+    background:#eef2f5;
+    color:#222;
+}
+
+header{
+    background:#173b57;
+    color:white;
+    padding:22px 15px;
+    text-align:center;
+}
+
+header h1{
+    margin:0;
+    font-size:24px;
+}
+
+header p{
+    margin:6px 0 0;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    padding:15px;
+}
+
+.card{
+    background:white;
+    border-radius:15px;
+    padding:20px;
+    margin-bottom:18px;
+    box-shadow:0 3px 12px rgba(0,0,0,.08);
+}
+
+h2{
+    color:#173b57;
+    margin-top:0;
+}
+
+label{
+    display:block;
+    font-weight:bold;
+    margin-top:15px;
+    margin-bottom:6px;
+}
+
+input,
+textarea,
+select{
+    width:100%;
+    padding:12px;
+    border:1px solid #ccc;
+    border-radius:9px;
+    font-size:16px;
+}
+
+textarea{
+    min-height:100px;
+    resize:vertical;
+}
+
+button{
+    border:0;
+    border-radius:9px;
+    padding:14px 18px;
+    font-size:16px;
+    cursor:pointer;
+    margin-top:12px;
+}
+
+.btn-main{
+    background:#173b57;
+    color:white;
+    width:100%;
+}
+
+.btn-green{
+    background:#218739;
+    color:white;
+}
+
+.btn-orange{
+    background:#d98c00;
+    color:white;
+}
+
+.photo-box{
+    border:2px dashed #aaa;
+    border-radius:12px;
+    padding:20px;
+    text-align:center;
+}
+
+#preview{
+    max-width:100%;
+    max-height:420px;
+    margin-top:15px;
+    border-radius:10px;
+    display:none;
+}
+
+.resultado{
+    margin-top:20px;
+    background:#f5f8fa;
+    border-radius:10px;
+    padding:18px;
+}
+
+.caja-principal{
+    background:#e8f5e9;
+    border-left:6px solid #218739;
+    padding:15px;
+    border-radius:9px;
+    margin-bottom:15px;
+}
+
+.caja-relacionada{
+    background:#fff8e1;
+    border-left:6px solid #d98c00;
+    padding:15px;
+    border-radius:9px;
+}
+
+.competencia-secundaria{
+    background:white;
+    padding:10px;
+    margin-top:8px;
+    border-radius:7px;
+    border:1px solid #ddd;
+}
+
+.hidden{
+    display:none;
+}
+
+.small{
+    font-size:13px;
+    color:#666;
+}
+
+.preview-documento{
+    background:white;
+    padding:25px;
+    border:1px solid #ccc;
+}
+
+.foto-documento{
+    width:100%;
+    max-height:500px;
+    object-fit:contain;
+    margin-top:15px;
+}
+
+hr{
+    border:0;
+    border-top:1px solid #ddd;
+    margin:20px 0;
+}
+
+@media(max-width:600px){
+
+    .container{
+        padding:8px;
+    }
+
+    .card{
+        padding:15px;
+    }
+
+    header h1{
+        font-size:20px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<h1>📷 GESTOR DE EVIDENCIAS</h1>
+
+<p>Evaluación Docente – Anexo 5</p>
+
+<p>Institución Educativa Rural El Tigre</p>
+
+</header>
+
+
+<div class="container">
+
+
+<!-- DATOS -->
+
+<div class="card">
+
+<h2>1. Datos de la actividad</h2>
+
+<label>Docente</label>
+
+<input
+id="docente"
+value="Edwin Arley González Botina"
+>
+
+
+<label>Fecha</label>
+
+<input
+type="date"
+id="fecha"
+>
+
+
+<label>Nombre de la actividad</label>
+
+<input
+id="actividad"
+placeholder="Ejemplo: Presentación cultural"
+>
+
+
+<label>¿Qué hizo usted en esta actividad?</label>
+
+<textarea
+id="participacion"
+placeholder="Ejemplo: Coordiné y acompañé a los estudiantes durante la presentación cultural."
+></textarea>
+
+<p class="small">
+
+Esta descripción ayuda a identificar correctamente la competencia
+que demuestra su participación como docente.
+
+</p>
+
+</div>
+
+
+
+<!-- FOTO -->
+
+<div class="card">
+
+<h2>2. Evidencia fotográfica</h2>
+
+<div class="photo-box">
+
+<p>📷 Tome una fotografía o seleccione una imagen</p>
+
+<input
+type="file"
+id="foto"
+accept="image/*"
+capture="environment"
+>
+
+<img
+id="preview"
+>
+
+</div>
+
+<p class="small">
+
+La fotografía será incorporada directamente al PDF como evidencia.
+
+</p>
+
+</div>
+
+
+
+<!-- ANALISIS -->
+
+<div class="card">
+
+<h2>3. Análisis del Anexo 5</h2>
+
+<button
+class="btn-main"
+onclick="analizarEvidencia()"
+>
+
+🤖 ANALIZAR EVIDENCIA
+
+</button>
+
+
+<div
+id="resultado"
+class="resultado hidden"
+>
+
+<div class="caja-principal">
+
+<h3>Área de gestión</h3>
+
+<p id="areaResultado"></p>
+
+<h3>Competencia trabajada</h3>
+
+<p id="competenciaResultado"></p>
+
+</div>
+
+
+<div class="caja-relacionada">
+
+<h3>Competencias relacionadas</h3>
+
+<div id="relacionadas"></div>
+
+</div>
+
+
+<label>Área de gestión</label>
+
+<select id="area"></select>
+
+
+<label>Competencia trabajada</label>
+
+<select id="competencia"></select>
+
+
+<label>Contribución individual</label>
+
+<textarea id="contribucion"></textarea>
+
+
+<label>Criterios de evaluación</label>
+
+<textarea id="criterio"></textarea>
+
+
+<label>Tipo de evidencia</label>
+
+<input
+value="EVIDENCIA FOTOGRÁFICA"
+readonly
+>
+
+</div>
+
+</div>
+
+
+
+<!-- DOCUMENTO -->
+
+<div class="card">
+
+<h2>4. Generar documento</h2>
+
+<button
+class="btn-orange"
+onclick="mostrarVistaPrevia()"
+>
+
+👁️ VER VISTA PREVIA
+
+</button>
+
+
+<button
+class="btn-green"
+onclick="generarPDF()"
+>
+
+📄 GENERAR PDF
+
+</button>
+
+</div>
+
+
+
+<!-- VISTA -->
+
+<div
+id="vistaCard"
+class="card hidden"
+>
+
+<h2>Vista previa del documento</h2>
+
+<div
+id="documento"
+class="preview-documento"
+>
+</div>
+
+</div>
+
+
+</div>
+
+
+
+<script>
+
+
+/* =====================================================
+   FECHA
+===================================================== */
+
+document.getElementById("fecha").value =
+new Date().toISOString().split("T")[0];
+
+
+
+/* =====================================================
+   BASE DEL ANEXO 5
+===================================================== */
+
+const ANEXO5 = [
+
+/* =========================
+   GESTIÓN ACADÉMICA
+========================= */
+
+{
+area:"Gestión Académica",
+competencia:"Dominio curricular",
+
+palabras:[
+"curriculo",
+"currículo",
+"plan de área",
+"pei",
+"contenido",
+"planeación"
+],
+
+contribucion:
+"Articulo las actividades desarrolladas con los propósitos institucionales, el PEI y los procesos formativos establecidos para las áreas orientadas.",
+
+criterio:
+"Coherencia entre las actividades desarrolladas y los lineamientos institucionales y curriculares."
+},
+
+
+{
+area:"Gestión Académica",
+competencia:"Evaluación del aprendizaje",
+
+palabras:[
+"evaluación",
+"evaluacion",
+"nota",
+"calificación",
+"calificacion",
+"retroalimentación",
+"retroalimentacion",
+"aprendizaje"
+],
+
+contribucion:
+"Promuevo procesos de evaluación y seguimiento que permiten valorar el aprendizaje y favorecer el mejoramiento continuo de los estudiantes.",
+
+criterio:
+"Aplicación de estrategias evaluativas variadas, seguimiento y retroalimentación."
+},
+
+
+{
+area:"Gestión Académica",
+competencia:"Pedagógica y didáctica",
+
+palabras:[
+"clase",
+"pedagógica",
+"pedagogica",
+"didáctica",
+"didactica",
+"danza",
+"música",
+"musica",
+"artística",
+"artistica",
+"deporte",
+"entrenamiento",
+"cultural",
+"ambiental",
+"coins",
+"emisora",
+"estudiantes",
+"proyecto"
+],
+
+contribucion:
+"Desarrollo metodologías activas, participativas y contextualizadas mediante actividades culturales, artísticas, deportivas, ambientales y pedagógicas que favorecen la formación integral.",
+
+criterio:
+"Innovación pedagógica, participación activa estudiantil e integración de proyectos institucionales."
+},
+
+
+{
+area:"Gestión Académica",
+competencia:"Planeación y organización",
+
+palabras:[
+"organización",
+"organizacion",
+"cronograma",
+"evento",
+"programación",
+"programacion",
+"planeación",
+"planeacion",
+"coordinar",
+"coordine",
+"organice"
+],
+
+contribucion:
+"Planifico y organizo actividades académicas, culturales, deportivas y ambientales, articulando los procesos con los proyectos institucionales.",
+
+criterio:
+"Organización de actividades, cumplimiento de cronogramas y articulación con proyectos institucionales."
+},
+
+
+
+/* =========================
+   GESTIÓN ADMINISTRATIVA
+========================= */
+
+{
+area:"Gestión Administrativa",
+competencia:"Seguimiento de procesos",
+
+palabras:[
+"seguimiento",
+"control",
+"horas sociales",
+"registro",
+"planilla",
+"proceso",
+"poso"
+],
+
+contribucion:
+"Realizo seguimiento organizado a procesos académicos, convivenciales y formativos, verificando el cumplimiento de las actividades propuestas.",
+
+criterio:
+"Seguimiento documentado de procesos y cumplimiento de actividades institucionales."
+},
+
+
+{
+area:"Gestión Administrativa",
+competencia:"Uso de recursos",
+
+palabras:[
+"recursos",
+"equipos",
+"sonido",
+"materiales",
+"infraestructura",
+"parlantes",
+"instrumentos",
+"tecnología",
+"tecnologia"
+],
+
+contribucion:
+"Utilizo responsablemente los recursos institucionales para desarrollar actividades pedagógicas, culturales, deportivas y comunitarias, promoviendo el cuidado de los materiales y espacios.",
+
+criterio:
+"Uso eficiente y responsable de los recursos institucionales."
+},
+
+
+
+/* =========================
+   GESTIÓN COMUNITARIA
+========================= */
+
+{
+area:"Gestión Comunitaria",
+competencia:"Comunicación institucional",
+
+palabras:[
+"emisora",
+"radio",
+"comunicación",
+"comunicacion",
+"campaña",
+"campana",
+"mensaje",
+"difusión",
+"difusion"
+],
+
+contribucion:
+"Fortalezco la comunicación institucional mediante estrategias de difusión, participación estudiantil y promoción de mensajes formativos.",
+
+criterio:
+"Impacto de la comunicación en la comunidad educativa y participación estudiantil en medios institucionales."
+},
+
+
+{
+area:"Gestión Comunitaria",
+competencia:"Compromiso social e institucional",
+
+palabras:[
+"comunidad",
+"ambiental",
+"vigías",
+"vigias",
+"horas sociales",
+"proyección juvenil",
+"proyeccion juvenil",
+"prevención",
+"prevencion",
+"campaña",
+"social",
+"institucional",
+"sentido de pertenencia"
+],
+
+contribucion:
+"Participo y lidero acciones de impacto social, ambiental y comunitario que fortalecen el compromiso de los estudiantes con la institución y su entorno.",
+
+criterio:
+"Participación activa en proyectos institucionales y comunitarios e impacto social de las actividades desarrolladas."
+},
+
+
+
+/* =========================
+   COMPORTAMENTALES
+========================= */
+
+{
+area:"Competencias Comportamentales",
+competencia:"Comunicación y relaciones interpersonales",
+
+palabras:[
+"comunicación",
+"comunicacion",
+"diálogo",
+"dialogo",
+"reunión",
+"reunion",
+"padres",
+"convivencia",
+"acompañé",
+"acompañe",
+"orienté",
+"oriente"
+],
+
+contribucion:
+"Mantengo una comunicación asertiva y formativa con estudiantes, docentes y comunidad educativa, favoreciendo ambientes de confianza, diálogo y convivencia.",
+
+criterio:
+"Relaciones respetuosas y empáticas, claridad en los mensajes y disposición al diálogo."
+},
+
+
+{
+area:"Competencias Comportamentales",
+competencia:"Iniciativa",
+
+palabras:[
+"propuse",
+"propuse",
+"creé",
+"cree",
+"innovación",
+"innovacion",
+"idea",
+"iniciativa",
+"nuevo proyecto",
+"desarrollé",
+"desarrolle",
+"implementé",
+"implemente"
+],
+
+contribucion:
+"Propongo y desarrollo iniciativas pedagógicas, culturales, deportivas, ambientales y comunitarias que aportan al mejoramiento institucional.",
+
+criterio:
+"Capacidad para proponer soluciones, generar nuevas estrategias y asumir responsabilidades."
+},
+
+
+{
+area:"Competencias Comportamentales",
+competencia:"Liderazgo",
+
+palabras:[
+"lideré",
+"lidere",
+"liderazgo",
+"coordiné",
+"coordine",
+"dirigí",
+"dirigi",
+"orienté",
+"oriente",
+"acompañé",
+"acompañe",
+"entrenamiento",
+"selección",
+"seleccion",
+"evento cultural",
+"grupo de danza",
+"presentación",
+"presentacion",
+"dirigir",
+"coordinador"
+],
+
+contribucion:
+"Ejerzo liderazgo pedagógico y formativo al orientar, coordinar y acompañar a los estudiantes en procesos culturales, deportivos, ambientales y comunitarios, promoviendo su participación y fortaleciendo la representación institucional.",
+
+criterio:
+"Capacidad para orientar equipos, motivar estudiantes, coordinar procesos y asumir responsabilidades con compromiso."
+},
+
+
+{
+area:"Competencias Comportamentales",
+competencia:"Negociación y mediación",
+
+palabras:[
+"mediación",
+"mediacion",
+"conflicto",
+"acuerdo",
+"restaurativo",
+"conciliación",
+"conciliacion"
+],
+
+contribucion:
+"Facilito procesos de diálogo y mediación que contribuyen a la resolución pacífica de conflictos y al fortalecimiento de la convivencia escolar.",
+
+criterio:
+"Intervención objetiva y equilibrada, facilitación de acuerdos y aplicación de principios restaurativos."
+},
+
+
+{
+area:"Competencias Comportamentales",
+competencia:"Orientación al logro",
+
+palabras:[
+"meta",
+"resultado",
+"logro",
+"objetivo",
+"cumplimiento",
+"juegos intercolegiados",
+"participación",
+"participacion",
+"resultado",
+"alcanzar"
+],
+
+contribucion:
+"Trabajo con metas claras y realizo seguimiento a los procesos para alcanzar resultados positivos en las actividades y proyectos institucionales.",
+
+criterio:
+"Cumplimiento de metas, constancia, mejoramiento continuo y obtención de resultados."
+},
+
+
+{
+area:"Competencias Comportamentales",
+competencia:"Trabajo en equipo",
+
+palabras:[
+"equipo",
+"grupo",
+"colaborativo",
+"colaboración",
+"colaboracion",
+"interdisciplinario",
+"juntos",
+"compañeros",
+"estudiantes",
+"participación",
+"participacion"
+],
+
+contribucion:
+"Trabajo de manera articulada con estudiantes y docentes en actividades institucionales, culturales, deportivas, ambientales y comunitarias.",
+
+criterio:
+"Disposición para colaborar, participación en equipos interdisciplinarios y aporte al logro de objetivos comunes."
+}
+
+];
+
+
+
+/* =====================================================
+   FOTO
+===================================================== */
+
+let imagenBase64 = "";
+
+document.getElementById("foto")
+.addEventListener("change",function(){
+
+const archivo=this.files[0];
+
+if(!archivo)return;
+
+const lector=new FileReader();
+
+lector.onload=function(e){
+
+imagenBase64=e.target.result;
+
+const img=document.getElementById("preview");
+
+img.src=imagenBase64;
+
+img.style.display="block";
+
+};
+
+lector.readAsDataURL(archivo);
+
+});
+
+
+
+/* =====================================================
+   NORMALIZAR
+===================================================== */
+
+function normalizar(texto){
+
+return texto
+.toLowerCase()
+.normalize("NFD")
+.replace(/[\u0300-\u036f]/g,"");
+
+}
+
+
+
+/* =====================================================
+   ANALIZAR
+===================================================== */
+
+function analizarEvidencia(){
+
+if(!imagenBase64){
+
+alert("Primero seleccione o tome una fotografía.");
+
+return;
+
+}
+
+const actividad=
+normalizar(
+document.getElementById("actividad").value
+);
+
+const participacion=
+normalizar(
+document.getElementById("participacion").value
+);
+
+const texto=
+actividad+" "+participacion;
+
+
+/*
+Puntuación de cada competencia
+*/
+
+let resultados=[];
+
+ANEXO5.forEach(item=>{
+
+let puntos=0;
+
+item.palabras.forEach(palabra=>{
+
+if(texto.includes(normalizar(palabra))){
+
+puntos++;
+
+}
+
+});
+
+
+resultados.push({
+
+item:item,
+
+puntos:puntos
+
+});
+
+});
+
+
+/*
+Ordenar
+*/
+
+resultados.sort(
+(a,b)=>b.puntos-a.puntos
+);
+
+
+/*
+Competencia principal
+*/
+
+let principal=resultados[0];
+
+
+/*
+Si no hay coincidencias
+*/
+
+if(principal.puntos===0){
+
+principal={
+item:ANEXO5.find(
+x=>x.competencia==="Pedagógica y didáctica"
+),
+puntos:1
+};
+
+}
+
+
+/*
+Mostrar
+*/
+
+mostrarResultado(
+principal,
+resultados
+);
+
+}
+
+
+
+/* =====================================================
+   MOSTRAR RESULTADO
+===================================================== */
+
+function mostrarResultado(principal,resultados){
+
+const item=principal.item;
+
+
+/*
+Área principal
+*/
+
+document.getElementById("areaResultado")
+.innerText=item.area;
+
+
+/*
+Competencia
+*/
+
+document.getElementById("competenciaResultado")
+.innerText=item.competencia;
+
+
+/*
+Select área
+*/
+
+document.getElementById("area").innerHTML=
+`<option>${item.area}</option>`;
+
+
+/*
+Select competencia
+*/
+
+document.getElementById("competencia").innerHTML=
+ANEXO5.map(
+x=>`<option value="${x.competencia}">
+${x.competencia}
+</option>`
+).join("");
+
+
+document.getElementById("competencia").value=
+item.competencia;
+
+
+/*
+Textos
+*/
+
+document.getElementById("contribucion")
+.value=item.contribucion;
+
+document.getElementById("criterio")
+.value=item.criterio;
+
+
+
+/*
+Competencias relacionadas
+*/
+
+let relacionadas=
+resultados
+.filter(x=>
+x.item.competencia!==item.competencia
+)
+.slice(0,5);
+
+
+let html="";
+
+
+relacionadas.forEach(r=>{
+
+if(r.puntos>0){
+
+html+=`
+
+<div class="competencia-secundaria">
+
+<b>${r.item.area}</b><br>
+
+${r.item.competencia}
+
+</div>
+
+`;
+
+}
+
+});
+
+
+if(html===""){
+
+html=`
+
+<div class="competencia-secundaria">
+
+No se identificaron competencias relacionadas
+con la información proporcionada.
+
+</div>
+
+`;
+
+}
+
+
+document.getElementById("relacionadas")
+.innerHTML=html;
+
+
+/*
+Mostrar sección
+*/
+
+document.getElementById("resultado")
+.classList.remove("hidden");
+
+}
+
+
+
+/* =====================================================
+   CAMBIO MANUAL DE COMPETENCIA
+===================================================== */
+
+document.getElementById("competencia")
+.addEventListener("change",function(){
+
+const item=
+ANEXO5.find(
+x=>x.competencia===this.value
+);
+
+if(!item)return;
+
+
+document.getElementById("area").innerHTML=
+`<option>${item.area}</option>`;
+
+document.getElementById("contribucion")
+.value=item.contribucion;
+
+document.getElementById("criterio")
+.value=item.criterio;
+
+document.getElementById("areaResultado")
+.innerText=item.area;
+
+document.getElementById("competenciaResultado")
+.innerText=item.competencia;
+
+});
+
+
+
+/* =====================================================
+   VISTA PREVIA
+===================================================== */
+
+function mostrarVistaPrevia(){
+
+if(!imagenBase64){
+
+alert("Debe seleccionar una fotografía.");
+
+return;
+
+}
+
+
+const docente=
+document.getElementById("docente").value;
+
+const fecha=
+document.getElementById("fecha").value;
+
+const actividad=
+document.getElementById("actividad").value;
+
+const participacion=
+document.getElementById("participacion").value;
+
+const area=
+document.getElementById("area").value;
+
+const competencia=
+document.getElementById("competencia").value;
+
+const contribucion=
+document.getElementById("contribucion").value;
+
+const criterio=
+document.getElementById("criterio").value;
+
+
+const html=`
+
+<h2 style="text-align:center">
+
+INSTITUCIÓN EDUCATIVA RURAL EL TIGRE
+
+</h2>
+
+
+<h3 style="text-align:center">
+
+REGISTRO DE EVIDENCIA – ANEXO 5
+
+</h3>
+
+
+<hr>
+
+
+<p>
+<b>Docente:</b> ${docente}
+</p>
+
+
+<p>
+<b>Fecha:</b> ${fecha}
+</p>
+
+
+<p>
+<b>Actividad:</b> ${actividad}
+</p>
+
+
+<p>
+
+<b>Participación del docente:</b><br>
+
+${participacion}
+
+</p>
+
+
+<hr>
+
+
+<p>
+
+<b>ÁREA DE GESTIÓN</b><br>
+
+${area}
+
+</p>
+
+
+<p>
+
+<b>COMPETENCIA TRABAJADA</b><br>
+
+${competencia}
+
+</p>
+
+
+<p>
+
+<b>CONTRIBUCIÓN INDIVIDUAL</b><br>
+
+${contribucion}
+
+</p>
+
+
+<p>
+
+<b>CRITERIOS DE EVALUACIÓN</b><br>
+
+${criterio}
+
+</p>
+
+
+<p>
+
+<b>EVIDENCIA</b><br>
+
+Fotográfica
+
+</p>
+
+
+<hr>
+
+
+<h3 style="text-align:center">
+
+EVIDENCIA FOTOGRÁFICA
+
+</h3>
+
+
+<img
+src="${imagenBase64}"
+class="foto-documento"
+>
+
+
+`;
+
+
+document.getElementById("documento")
+.innerHTML=html;
+
+
+document.getElementById("vistaCard")
+.classList.remove("hidden");
+
+
+window.scrollTo({
+
+top:
+document.getElementById("vistaCard").offsetTop,
+
+behavior:"smooth"
+
+});
+
+}
+
+
+
+/* =====================================================
+   PDF
+===================================================== */
+
+async function generarPDF(){
+
+if(!imagenBase64){
+
+alert("Debe seleccionar una fotografía.");
+
+return;
+
+}
+
+
+const {jsPDF}=window.jspdf;
+
+const pdf=
+new jsPDF(
+"p",
+"mm",
+"a4"
+);
+
+
+const margen=15;
+
+let y=18;
+
+
+/*
+TÍTULO
+*/
+
+pdf.setFontSize(15);
+
+pdf.text(
+"INSTITUCIÓN EDUCATIVA RURAL EL TIGRE",
+105,
+y,
+{align:"center"}
+);
+
+y+=8;
+
+pdf.setFontSize(12);
+
+pdf.text(
+"REGISTRO DE EVIDENCIA – ANEXO 5",
+105,
+y,
+{align:"center"}
+);
+
+y+=10;
+
+pdf.line(
+margen,
+y,
+195,
+y
+);
+
+y+=8;
+
+pdf.setFontSize(10);
+
+
+/*
+FUNCIÓN DE TEXTO
+*/
+
+function escribir(titulo,texto){
+
+pdf.setFont(undefined,"bold");
+
+pdf.text(
+titulo,
+margen,
+y
+);
+
+pdf.setFont(undefined,"normal");
+
+const lineas=
+pdf.splitTextToSize(
+texto || "",
+155
+);
+
+pdf.text(
+lineas,
+margen+35,
+y
+);
+
+y+=
+Math.max(
+6,
+lineas.length*5
+)+3;
+
+}
+
+
+/*
+DATOS
+*/
+
+escribir(
+"Docente:",
+document.getElementById("docente").value
+);
+
+escribir(
+"Fecha:",
+document.getElementById("fecha").value
+);
+
+escribir(
+"Actividad:",
+document.getElementById("actividad").value
+);
+
+escribir(
+"Participación:",
+document.getElementById("participacion").value
+);
+
+
+y+=2;
+
+
+/*
+ANEXO
+*/
+
+pdf.setFont(undefined,"bold");
+
+pdf.text(
+"INFORMACIÓN DEL ANEXO 5",
+margen,
+y
+);
+
+y+=7;
+
+pdf.setFont(undefined,"normal");
+
+
+escribir(
+"Área:",
+document.getElementById("area").value
+);
+
+escribir(
+"Competencia:",
+document.getElementById("competencia").value
+);
+
+escribir(
+"Contribución:",
+document.getElementById("contribucion").value
+);
+
+escribir(
+"Criterios:",
+document.getElementById("criterio").value
+);
+
+escribir(
+"Evidencia:",
+"Evidencia fotográfica"
+);
+
+
+/*
+NUEVA PÁGINA PARA FOTO
+*/
+
+if(y>170){
+
+pdf.addPage();
+
+y=20;
+
+}
+
+
+pdf.setFont(undefined,"bold");
+
+pdf.text(
+"EVIDENCIA FOTOGRÁFICA",
+105,
+y,
+{align:"center"}
+);
+
+y+=8;
+
+
+/*
+DIMENSIONES FOTO
+*/
+
+const img=
+document.getElementById("preview");
+
+const anchoOriginal=
+img.naturalWidth;
+
+const altoOriginal=
+img.naturalHeight;
+
+
+let ancho=180;
+
+let alto=
+(altoOriginal/anchoOriginal)*ancho;
+
+
+if(alto>110){
+
+alto=110;
+
+ancho=
+(anchoOriginal/altoOriginal)*alto;
+
+}
+
+
+const x=
+(210-ancho)/2;
+
+
+pdf.addImage(
+imagenBase64,
+"JPEG",
+x,
+y,
+ancho,
+alto
+);
+
+
+/*
+PIE
+*/
+
+pdf.setFont(undefined,"normal");
+
+pdf.setFontSize(8);
+
+pdf.text(
+"Registro de evidencia – Anexo 5",
+105,
+287,
+{align:"center"}
+);
+
+
+/*
+NOMBRE
+*/
+
+let nombre=
+document.getElementById("actividad").value
+||"Evidencia";
+
+
+nombre=
+nombre
+.replace(
+/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ ]/g,
+""
+)
+.replace(
+/\s+/g,
+"_"
+)
+.substring(
+0,
+45
+);
+
+
+pdf.save(
+"Evidencia_Anexo5_"+nombre+".pdf"
+);
+
+}
+
+</script>
+
+</body>
+</html>
+```
